@@ -1,19 +1,19 @@
 // src/components/sections/HeroSection.tsx
 //
-// ANIMATION APPROACH — inline props only, no variants
-// ────────────────────────────────────────────────────
-// Framer Motion's `Variants` type does NOT accept functions as values.
-// The `custom` prop pattern fails TypeScript strict checks.
+// Both Hero buttons now go somewhere real:
+//   "Open a free account" → scrolls to the waitlist section (#waitlist)
+//   "See how it works"    → scrolls to the How It Works section
 //
-// CORRECT pattern for staggered per-element animations:
-// Use `initial`, `animate`, and `transition` directly on each element.
-// Each element gets its own explicit `delay` inside `transition`.
-// Fully type-safe. No casting needed.
+// WHY scrollIntoView AND NOT href="#...":
+// Button renders a <button>, not an <a>. A button has no href.
+// document.getElementById(id)?.scrollIntoView() is the JavaScript
+// equivalent of clicking an anchor link, and the global
+// `scroll-behavior: smooth` in index.css makes it animate.
+// The `?.` means "only call scrollIntoView if the element exists",
+// so it never throws if an id is missing.
 //
-// EASE — we use the string 'easeOut' throughout this file.
-// The cubic bezier array [0.22, 1, 0.36, 1] causes TS errors because
-// TypeScript infers it as `number[]` not the tuple `[number,number,number,number]`.
-// 'easeOut' is a valid Easing literal and requires no casting.
+// When Phase 7 adds a real signup route, the primary button
+// changes from scrollTo('waitlist') to a router navigation.
 
 import { motion } from 'framer-motion'
 import { ShieldCheck, Zap, CreditCard } from 'lucide-react'
@@ -26,9 +26,12 @@ const trustSignals = [
   { icon: CreditCard,  text: 'Zero fees forever'   },
 ]
 
-// Shared starting state — every element fades up from the same position
 const from = { opacity: 0, y: 20 }
 const to   = { opacity: 1, y: 0  }
+
+function scrollToSection(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+}
 
 export function HeroSection() {
   return (
@@ -110,15 +113,27 @@ export function HeroSection() {
           Nigeria's digital generation.
         </motion.p>
 
-        {/* CTA buttons */}
+        {/* CTA buttons — both wired to real sections */}
         <motion.div
           initial={from}
           animate={to}
           transition={{ duration: 0.55, ease: 'easeOut', delay: 0.24 }}
           className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-12"
         >
-          <Button variant="primary" size="lg">Open a free account</Button>
-          <Button variant="ghost"   size="lg">See how it works</Button>
+          <Button
+            variant="primary"
+            size="lg"
+            onClick={() => scrollToSection('waitlist')}
+          >
+            Open a free account
+          </Button>
+          <Button
+            variant="ghost"
+            size="lg"
+            onClick={() => scrollToSection('how-it-works')}
+          >
+            See how it works
+          </Button>
         </motion.div>
 
         {/* Trust signals */}

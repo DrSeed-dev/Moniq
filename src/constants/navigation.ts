@@ -1,9 +1,12 @@
 // src/constants/navigation.ts
 //
-// Each link now has an optional `comingSoon` flag.
+// Each link has an optional `comingSoon` flag.
 // When true, the Footer renders it with a toast onClick
 // instead of a real href navigation.
-// Product links scroll to real sections — no flag needed.
+// Links to real sections on the page need no flag.
+//
+// "Business" now resolves because BusinessSection has id="business".
+// "Security" has no dedicated section yet, so it is flagged comingSoon.
 
 export const NAV_LINKS = [
   { label: 'Features',     href: '#features'     },
@@ -20,7 +23,7 @@ export const FOOTER_LINKS: {
     { label: 'How it works', href: '#how-it-works' },
     { label: 'Pricing',      href: '#pricing'      },
     { label: 'Business',     href: '#business'     },
-    { label: 'Security',     href: '#'             },
+    { label: 'Security',     href: '#', comingSoon: true },
   ],
   Company: [
     { label: 'About us',  href: '#', comingSoon: true },
