@@ -18,6 +18,7 @@
 // Two rows scrolling in OPPOSITE directions — this is a premium detail.
 // Used by Vercel, Linear, and Stripe on their partner/integration pages.
 
+import type { CSSProperties } from 'react'
 import { motion } from 'framer-motion'
 
 // Nigerian banks — row 1 and row 2 split for visual variety
@@ -78,12 +79,12 @@ function MarqueeRow({ banks, reverse = false }: { banks: typeof banksRow1; rever
     >
       {/* Inner track — flex row, double-width for seamless loop */}
       <div
-        className="flex gap-3 w-max"
-        style={{
-          // Animate left for normal, right for reverse
-          // Duration controls speed — higher = slower
-          animation: `marquee ${reverse ? '35s' : '30s'} linear infinite ${reverse ? 'reverse' : 'normal'}`,
-        }}
+        // The animation itself lives in index.css (.marquee-track) so it can pause on
+        // hover and switch off for visitors who prefer reduced motion. Inline styles
+        // cannot do either. Only the speed is passed in, as a CSS variable.
+        className="marquee-track flex gap-3 w-max"
+        data-reverse={reverse}
+        style={{ '--marquee-duration': reverse ? '35s' : '30s' } as CSSProperties}
       >
         {/* First copy */}
         {banks.map((bank) => (

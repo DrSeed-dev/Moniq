@@ -15,9 +15,10 @@
 // The payroll card is pure HTML and CSS. No image files.
 
 import { motion } from 'framer-motion'
-import { Briefcase, Layers, Users, FileText, ShieldCheck, Check, ArrowRight } from 'lucide-react'
+import { Layers, Users, FileText, ShieldCheck, Check, ArrowRight } from 'lucide-react'
 import { Section } from '@/components/layout/Section'
 import { Button } from '@/components/ui/Button'
+import { SectionHeader } from '@/components/ui/SectionHeader'
 import { useToast } from '@/components/ui/Toast'
 import { cn } from '@/utils/cn'
 
@@ -172,24 +173,19 @@ export function BusinessSection() {
           viewport={{ once: true }}
           transition={{ duration: 0.55, ease: 'easeOut' }}
         >
-          {/* Eyebrow uses an icon rather than a dot */}
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-light border border-blue-mid mb-6">
-            <Briefcase size={13} className="text-blue-accent" aria-hidden="true" />
-            <span className="text-xs font-semibold font-body text-blue-accent tracking-wide uppercase">
-              Moniq Business
-            </span>
-          </div>
-
-          <h2 className="text-4xl md:text-5xl font-display font-extrabold text-navy tracking-tight mb-5 leading-[1.1]">
-            Run your business finances{' '}
-            <span className="text-gradient">from one place</span>
-          </h2>
-
-          <p className="text-navy-400 font-body text-lg leading-relaxed mb-8 max-w-lg">
-            Built for the way Nigerian businesses actually operate: paying
-            suppliers, running payroll, and chasing invoices without
-            juggling three different apps.
-          </p>
+          <SectionHeader
+            index="04"
+            label="Moniq Business"
+            align="left"
+            title={
+              <>
+                Run your business finances{' '}
+                <span className="text-blue-accent">from one place</span>
+              </>
+            }
+            description="Built for the way Nigerian businesses actually operate: paying suppliers, running payroll, and chasing invoices without juggling three different apps."
+            className="mb-8"
+          />
 
           <ul className="flex flex-col gap-5 mb-10">
             {capabilities.map((item, i) => (

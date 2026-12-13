@@ -4,6 +4,7 @@
 import { motion } from 'framer-motion'
 import { Zap, Target, BarChart3, Briefcase, ShieldCheck, Tag } from 'lucide-react'
 import { cn } from '@/utils/cn'
+import { SectionHeader } from '@/components/ui/SectionHeader'
 
 interface Feature {
   id:          string
@@ -189,27 +190,18 @@ export function FeaturesSection() {
     <section id="features" className="section-padding bg-bg-subtle">
       <div className="container-main">
 
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-center max-w-2xl mx-auto mb-14"
-        >
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-light border border-blue-mid mb-5">
-            <span className="w-1.5 h-1.5 rounded-full bg-blue-accent" aria-hidden="true" />
-            <span className="text-xs font-semibold font-body text-blue-accent tracking-wide uppercase">Features</span>
-          </div>
-          <h2 className="text-4xl md:text-5xl font-display font-extrabold text-navy tracking-tight mb-4">
-            Everything you need to{' '}
-            <span className="text-gradient">move money better</span>
-          </h2>
-          <p className="text-navy-400 font-body text-lg leading-relaxed">
-            Built ground-up for Nigeria. Every feature solves a real problem
-            that Nigerians face with traditional banking every day.
-          </p>
-        </motion.div>
+        <SectionHeader
+          index="01"
+          label="Features"
+          title={
+            <>
+              Everything you need to{' '}
+              <span className="text-blue-accent">move money better</span>
+            </>
+          }
+          description="Built ground-up for Nigeria. Every feature solves a real problem that Nigerians face with traditional banking every day."
+          className="mb-14"
+        />
 
         {/* Bento grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5">

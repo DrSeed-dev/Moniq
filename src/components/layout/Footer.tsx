@@ -146,6 +146,11 @@ export function Footer() {
           </div>
         </div>
 
+        <p className="mt-6 text-center font-body text-xs leading-relaxed text-navy-400 md:text-left">
+          Moniq is a concept project built for learning. Figures, partners and regulatory
+          badges shown on this site are illustrative. It is not a real bank.
+        </p>
+
       </div>
     </footer>
   )

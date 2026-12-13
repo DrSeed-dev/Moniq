@@ -6,6 +6,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { ChevronDown } from 'lucide-react'
 import { cn } from '@/utils/cn'
 import { Section } from '@/components/layout/Section'
+import { SectionHeader } from '@/components/ui/SectionHeader'
+import { useToast } from '@/components/ui/Toast'
 import { faqs } from '@/data/faqs'
 import type { FAQItem } from '@/data/faqs'
 
@@ -80,6 +82,7 @@ function FAQItemCard({
 
 export function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0)
+  const { showToast } = useToast()
 
   const toggle = (index: number) => {
     setOpenIndex((prev) => (prev === index ? null : index))
@@ -87,28 +90,28 @@ export function FAQSection() {
 
   return (
     <Section id="faq" className="bg-bg-subtle">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5, ease: 'easeOut' }}
-        className="text-center max-w-xl mx-auto mb-12"
-      >
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-light border border-blue-mid mb-5">
-          <span className="w-1.5 h-1.5 rounded-full bg-blue-accent" aria-hidden="true" />
-          <span className="text-xs font-semibold font-body text-blue-accent tracking-wide uppercase">FAQ</span>
-        </div>
-        <h2 className="text-4xl md:text-5xl font-display font-extrabold text-navy tracking-tight mb-4">
-          Questions we{' '}
-          <span className="text-gradient">always get asked</span>
-        </h2>
-        <p className="text-navy-400 font-body text-lg">
-          Can't find your answer?{' '}
-          <a href="#" className="text-blue-accent hover:underline font-semibold">
-            Talk to us directly.
-          </a>
-        </p>
-      </motion.div>
+      <SectionHeader
+        index="08"
+        label="FAQ"
+        title={
+          <>
+            Questions we <span className="text-blue-accent">always get asked</span>
+          </>
+        }
+        description={
+          <>
+            Can't find your answer?{' '}
+            <button
+              type="button"
+              onClick={() => showToast('Support opens at launch')}
+              className="cursor-pointer font-semibold text-blue-accent hover:underline"
+            >
+              Talk to us directly.
+            </button>
+          </>
+        }
+        className="mb-12"
+      />
 
       <div className="max-w-3xl mx-auto flex flex-col gap-3">
         {faqs.map((item, i) => (

@@ -1,16 +1,26 @@
 // src/components/layout/Navbar.tsx
-// Imports NAV_LINKS from constants — single source of truth.
+//
+// Floating island navbar. New in this version: a scroll-spy. The link for the
+// section you are currently reading gets a highlight pill that slides between
+// links as you scroll (Framer Motion's layoutId does the sliding).
+//
+// useActiveSection (src/hooks) does the detecting with IntersectionObserver.
 
-import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, ChevronRight, MapPin } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ChevronRight, MapPin, Menu, X } from 'lucide-react'
 import { cn } from '@/utils/cn'
 import { Logo } from '@/components/ui/Logo'
 import { NAV_LINKS } from '@/constants/navigation'
+import { useActiveSection } from '@/hooks/useActiveSection'
+
+// "#features" -> "features". Built once at module level so the array is stable.
+const NAV_SECTION_IDS = NAV_LINKS.map((link) => link.href.replace('#', ''))
 
 export function Navbar() {
   const [scrolled,   setScrolled]   = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const activeId = useActiveSection(NAV_SECTION_IDS)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
@@ -19,7 +29,7 @@ export function Navbar() {
   }, [])
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-50 px-4 pt-4 md:px-6 md:pt-5">
+    <div className="fixed left-0 right-0 top-0 z-50 px-4 pt-4 md:px-6 md:pt-5">
 
       {/* Floating island card */}
       <motion.div
@@ -30,41 +40,57 @@ export function Navbar() {
         }}
         transition={{ duration: 0.3 }}
         className={cn(
-          'max-w-5xl mx-auto bg-white/95 backdrop-blur-md',
+          'mx-auto max-w-5xl bg-white/95 backdrop-blur-md',
           'rounded-2xl border border-navy-100 px-5 py-3',
           'flex items-center justify-between gap-4',
           scrolled && 'border-navy-200'
         )}
       >
-        {/* Logo */}
         <a href="/" aria-label="Moniq home">
           <Logo size="sm" />
         </a>
 
-        {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              className="px-4 py-2 rounded-xl text-sm font-medium font-body text-navy-400 hover:text-navy hover:bg-bg-subtle transition-all duration-150"
-            >
-              {link.label}
-            </a>
-          ))}
+        {/* Desktop nav with sliding active pill */}
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
+          {NAV_LINKS.map((link) => {
+            const isActive = activeId === link.href.replace('#', '')
+            return (
+              <a
+                key={link.label}
+                href={link.href}
+                aria-current={isActive ? 'location' : undefined}
+                className="group relative rounded-xl px-4 py-2 font-body text-sm font-medium"
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active-pill"
+                    transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                    className="absolute inset-0 rounded-xl bg-bg-subtle"
+                  />
+                )}
+                <span
+                  className={cn(
+                    'relative transition-colors duration-150',
+                    isActive ? 'text-navy' : 'text-navy-400 group-hover:text-navy'
+                  )}
+                >
+                  {link.label}
+                </span>
+              </a>
+            )
+          })}
         </nav>
 
         {/* Right slot */}
         <div className="flex items-center gap-3">
-          <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-bg-subtle border border-navy-100">
+          <div className="hidden items-center gap-1.5 rounded-full border border-navy-100 bg-bg-subtle px-3 py-1.5 md:flex">
             <MapPin size={12} className="text-navy-400" aria-hidden="true" />
-            <span className="text-xs font-semibold text-navy-400 font-body tracking-wide">Nigeria</span>
+            <span className="font-body text-xs font-semibold tracking-wide text-navy-400">Nigeria</span>
           </div>
 
-          {/* Mobile hamburger */}
           <button
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="md:hidden flex items-center justify-center w-9 h-9 rounded-xl bg-bg-subtle border border-navy-100 text-navy"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-navy-100 bg-bg-subtle text-navy md:hidden"
             aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'}
             aria-expanded={mobileOpen}
           >
@@ -73,8 +99,8 @@ export function Navbar() {
                 <motion.span
                   key="close"
                   initial={{ rotate: -90, opacity: 0 }}
-                  animate={{ rotate: 0,   opacity: 1 }}
-                  exit={{   rotate:  90,  opacity: 0 }}
+                  animate={{ rotate: 0, opacity: 1 }}
+                  exit={{ rotate: 90, opacity: 0 }}
                   transition={{ duration: 0.15 }}
                 >
                   <X size={16} />
@@ -82,9 +108,9 @@ export function Navbar() {
               ) : (
                 <motion.span
                   key="open"
-                  initial={{ rotate:  90, opacity: 0 }}
-                  animate={{ rotate: 0,   opacity: 1 }}
-                  exit={{   rotate: -90,  opacity: 0 }}
+                  initial={{ rotate: 90, opacity: 0 }}
+                  animate={{ rotate: 0, opacity: 1 }}
+                  exit={{ rotate: -90, opacity: 0 }}
                   transition={{ duration: 0.15 }}
                 >
                   <Menu size={16} />
@@ -100,28 +126,35 @@ export function Navbar() {
         {mobileOpen && (
           <motion.div
             initial={{ opacity: 0, y: -8, scaleY: 0.95 }}
-            animate={{ opacity: 1, y:  0, scaleY: 1    }}
-            exit={{   opacity: 0, y: -8, scaleY: 0.95  }}
+            animate={{ opacity: 1, y: 0, scaleY: 1 }}
+            exit={{ opacity: 0, y: -8, scaleY: 0.95 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
             style={{ transformOrigin: 'top center' }}
-            className="max-w-5xl mx-auto mt-2 bg-white/98 backdrop-blur-md rounded-2xl border border-navy-100 shadow-card overflow-hidden"
+            className="mx-auto mt-2 max-w-5xl overflow-hidden rounded-2xl border border-navy-100 bg-white/98 shadow-card backdrop-blur-md"
           >
-            <div className="px-5 py-4 flex flex-col gap-1">
-              {NAV_LINKS.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="flex items-center justify-between px-4 py-3 rounded-xl text-navy-500 hover:text-navy hover:bg-bg-subtle transition-all duration-150 font-body font-medium text-sm"
-                >
-                  {link.label}
-                  <ChevronRight size={14} className="text-navy-200" aria-hidden="true" />
-                </a>
-              ))}
+            <div className="flex flex-col gap-1 px-5 py-4">
+              {NAV_LINKS.map((link) => {
+                const isActive = activeId === link.href.replace('#', '')
+                return (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    onClick={() => setMobileOpen(false)}
+                    aria-current={isActive ? 'location' : undefined}
+                    className={cn(
+                      'flex items-center justify-between rounded-xl px-4 py-3 font-body text-sm font-medium transition-all duration-150',
+                      isActive ? 'bg-bg-subtle text-navy' : 'text-navy-500 hover:bg-bg-subtle hover:text-navy'
+                    )}
+                  >
+                    {link.label}
+                    <ChevronRight size={14} className="text-navy-200" aria-hidden="true" />
+                  </a>
+                )
+              })}
 
-              <div className="mt-2 pt-3 border-t border-navy-100 flex items-center gap-2 px-4 py-2">
+              <div className="mt-2 flex items-center gap-2 border-t border-navy-100 px-4 py-2 pt-3">
                 <MapPin size={13} className="text-navy-400" aria-hidden="true" />
-                <span className="text-xs text-navy-400 font-body">Available in Nigeria</span>
+                <span className="font-body text-xs text-navy-400">Available in Nigeria</span>
               </div>
             </div>
           </motion.div>

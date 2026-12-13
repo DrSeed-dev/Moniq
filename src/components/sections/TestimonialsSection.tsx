@@ -5,6 +5,7 @@ import { motion } from 'framer-motion'
 import { MapPin, Star } from 'lucide-react'
 import { Section } from '@/components/layout/Section'
 import { cn } from '@/utils/cn'
+import { SectionHeader } from '@/components/ui/SectionHeader'
 import { testimonials } from '@/data/testimonials'
 import type { Testimonial } from '@/data/testimonials'
 
@@ -71,25 +72,17 @@ export function TestimonialsSection() {
 
   return (
     <Section id="testimonials" className="bg-bg-subtle">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5, ease: 'easeOut' }}
-        className="text-center max-w-xl mx-auto mb-14"
-      >
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange/8 border border-orange/20 mb-5">
-          <span className="w-1.5 h-1.5 rounded-full bg-orange" aria-hidden="true" />
-          <span className="text-xs font-semibold font-body text-orange tracking-wide uppercase">Testimonials</span>
-        </div>
-        <h2 className="text-4xl md:text-5xl font-display font-extrabold text-navy tracking-tight mb-4">
-          Real people.{' '}
-          <span className="text-gradient">Real results.</span>
-        </h2>
-        <p className="text-navy-400 font-body text-lg leading-relaxed">
-          From Lagos to Kano — here's what Nigerians are saying about Moniq.
-        </p>
-      </motion.div>
+      <SectionHeader
+        index="07"
+        label="Testimonials"
+        title={
+          <>
+            Real people. <span className="text-blue-accent">Real results.</span>
+          </>
+        }
+        description="From Lagos to Kano, here's what Nigerians are saying about Moniq."
+        className="mb-14"
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:items-start">
         <div className="flex flex-col gap-5">

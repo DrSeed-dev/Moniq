@@ -25,6 +25,8 @@ import { Check, Zap } from 'lucide-react'
 import { cn } from '@/utils/cn'
 import { Button } from '@/components/ui/Button'
 import { Section } from '@/components/layout/Section'
+import { SectionHeader } from '@/components/ui/SectionHeader'
+import { useToast } from '@/components/ui/Toast'
 
 // ─── Pricing Data ─────────────────────────────────────────────────────────────
 
@@ -107,6 +109,9 @@ function PlanCard({
   isAnnual: boolean
   index:    number
 }) {
+  const { showToast } = useToast()
+  const handlePlanClick = () => showToast(`${plan.name} plan opens at launch`)
+
   // Annual price = monthly × 12 × 0.8 (20% discount)
   const displayPrice = plan.monthlyPrice === null || plan.monthlyPrice === 0
     ? 0
@@ -231,17 +236,19 @@ function PlanCard({
       <div className="mb-8">
         {plan.highlighted
           ? (
-            <a
-              href="#"
-              className="block w-full text-center px-6 py-3 rounded-xl bg-blue-accent text-white font-semibold font-body text-sm hover:bg-blue-hover transition-colors duration-200 shadow-[0_2px_12px_rgba(0,82,255,0.35)]"
+            <button
+              type="button"
+              onClick={handlePlanClick}
+              className="block w-full cursor-pointer text-center px-6 py-3 rounded-xl bg-blue-accent text-white font-semibold font-body text-sm hover:bg-blue-hover transition-colors duration-200 shadow-[0_2px_12px_rgba(0,82,255,0.35)]"
             >
               {plan.cta}
-            </a>
+            </button>
           ) : (
             <Button
               variant={plan.id === 'business' ? 'outline' : 'secondary'}
               size="md"
               className="w-full justify-center"
+              onClick={handlePlanClick}
             >
               {plan.cta}
             </Button>
@@ -297,30 +304,17 @@ export function PricingSection() {
   return (
     <Section id="pricing" className="bg-white">
 
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5 }}
-        className="text-center max-w-2xl mx-auto mb-12"
-      >
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-light border border-blue-mid mb-5">
-          <span className="w-1.5 h-1.5 rounded-full bg-blue-accent" aria-hidden="true" />
-          <span className="text-xs font-semibold font-body text-blue-accent tracking-wide uppercase">
-            Pricing
-          </span>
-        </div>
-
-        <h2 className="text-4xl md:text-5xl font-display font-extrabold text-navy tracking-tight mb-4">
-          Simple pricing,{' '}
-          <span className="text-gradient">no surprises</span>
-        </h2>
-
-        <p className="text-navy-400 font-body text-lg leading-relaxed">
-          No hidden fees. No confusing tiers. Cancel anytime.
-        </p>
-      </motion.div>
+      <SectionHeader
+        index="06"
+        label="Pricing"
+        title={
+          <>
+            Simple pricing, <span className="text-blue-accent">no surprises</span>
+          </>
+        }
+        description="No hidden fees. No confusing tiers. Cancel anytime."
+        className="mb-12"
+      />
 
       {/* ── Billing Toggle ──
           This is the interactive state element.

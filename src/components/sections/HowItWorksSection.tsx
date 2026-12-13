@@ -6,6 +6,7 @@ import { motion, useInView } from 'framer-motion'
 import { UserCircle2, Wallet, TrendingUp, ArrowRight } from 'lucide-react'
 import { Section } from '@/components/layout/Section'
 import { Button  } from '@/components/ui/Button'
+import { SectionHeader } from '@/components/ui/SectionHeader'
 import { cn } from '@/utils/cn'
 
 interface Step {
@@ -110,27 +111,17 @@ export function HowItWorksSection() {
     <Section id="how-it-works" className="bg-white">
       <div ref={ref}>
 
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
-          className="text-center max-w-xl mx-auto mb-16 md:mb-20"
-        >
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-mint-light border border-mint/25 mb-5">
-            <span className="w-1.5 h-1.5 rounded-full bg-mint" aria-hidden="true" />
-            <span className="text-xs font-semibold font-body text-mint tracking-wide uppercase">
-              How it works
-            </span>
-          </div>
-          <h2 className="text-4xl md:text-5xl font-display font-extrabold text-navy tracking-tight mb-4">
-            Up and running{' '}
-            <span className="text-gradient">in minutes</span>
-          </h2>
-          <p className="text-navy-400 font-body text-lg leading-relaxed">
-            No branch. No form. No queue. Just your phone and 2 minutes.
-          </p>
-        </motion.div>
+        <SectionHeader
+          index="05"
+          label="How it works"
+          title={
+            <>
+              Up and running <span className="text-blue-accent">in minutes</span>
+            </>
+          }
+          description="No branch. No form. No queue. Just your phone and 2 minutes."
+          className="mb-16 md:mb-20"
+        />
 
         {/* Steps */}
         <div className="relative">
@@ -180,7 +171,12 @@ export function HowItWorksSection() {
               <p className="text-sm font-semibold text-navy font-body">Ready to get started?</p>
               <p className="text-sm text-navy-400 font-body">Join 10,000+ Nigerians on the waitlist</p>
             </div>
-            <Button variant="primary" size="md" rightIcon={<ArrowRight size={15} aria-hidden="true" />}>
+            <Button
+              variant="primary"
+              size="md"
+              rightIcon={<ArrowRight size={15} aria-hidden="true" />}
+              onClick={() => document.getElementById('waitlist')?.scrollIntoView({ behavior: 'smooth' })}
+            >
               Open free account
             </Button>
           </div>

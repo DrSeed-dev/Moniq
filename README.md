@@ -6,19 +6,22 @@ Moniq is a modern Nigerian-inspired fintech/banking SaaS platform focused on pre
 
 > Concept disclaimer: every figure, testimonial, regulatory badge (CBN, NDIC, ISO) and partner bank name on the site is an illustrative placeholder. Moniq is not licensed, insured, or affiliated with any bank shown.
 
+Plans and decisions that are not built yet live in [ROADMAP.md](./ROADMAP.md).
+
 ---
 
 ## Status
 
-The marketing landing page is built and responsive. It is being polished before any new pages are started.
+The marketing landing page is built, responsive, and interactive. It is being polished before any new pages are started.
 
 | Area | State |
 |---|---|
 | Landing page (14 content sections, navbar, footer) | Built |
+| Interactive features (send-money demo, fee calculator, clickable phone, waitlist form) | Built |
 | Design system (tokens, typography, shadows) | Built |
-| Component library (Button, Badge, Card, Logo, Toast, ScrollProgress) | Built |
-| Link and anchor integrity pass | In progress |
-| Design differentiation and polish | Planned |
+| Component library (Button, Badge, Card, Logo, Toast, ScrollProgress, SectionHeader) | Built |
+| Link and anchor integrity | Built |
+| Favicon, share previews, accessibility audit | Planned |
 | Auth pages, dashboard UI, routing | Not started |
 
 ---
@@ -40,18 +43,25 @@ Tailwind v4 note: there is no `tailwind.config.js` and no PostCSS setup. Design 
 
 ## What Is Built
 
+**Interactive features**
+- **Send-money demo** in the hero: pick a bank, type a 10-digit account number and an amount, with validation, formatted naira input and a fake send. Nothing is sent or stored.
+- **Fee calculator**: a slider for transfers per month that animates the yearly cost at a typical bank against Moniq.
+- **Clickable phone mockup**: Home, Send and Save screens with working tabs, keyboard support, and a savings goal you can top up.
+- **Scroll-spy navbar**: the link for the section you are reading is highlighted by a sliding pill.
+- **Waitlist form**: email validation and a success state, written with plain React state.
+
 **Layout**
 - Floating island Navbar with scroll-aware shadow and an animated mobile menu
-- Footer with link columns, social icons, and "coming soon" toasts for pages that do not exist yet
+- Footer with link columns, social icons, a concept disclaimer, and "coming soon" toasts for pages that do not exist yet
 - Scroll progress bar fixed to the top of the page
 
 **Landing page sections, in page order**
-1. Hero
+1. Hero (headline and send-money demo)
 2. Trust bar
 3. Features (bento grid)
-4. Supported banks (two-row marquee scrolling in opposite directions)
-5. App showcase (phone mockup built entirely in HTML and CSS)
-6. Comparison table (Moniq vs traditional banks)
+4. Supported banks (two-row ticker scrolling in opposite directions, pauses on hover)
+5. App showcase (clickable phone mockup built in HTML and CSS)
+6. Comparison (fee calculator and table, Moniq vs traditional banks)
 7. Business (payroll batch mockup)
 8. Stats (count-up animation)
 9. How it works (connected steps with a drawing connector line)
@@ -63,9 +73,13 @@ Tailwind v4 note: there is no `tailwind.config.js` and no PostCSS setup. Design 
 
 **Engineering details worth noting**
 - `ToastProvider` and `useToast` use React Context so any component can show a notification
+- `useActiveSection` wraps `IntersectionObserver` for the scroll-spy
+- `AnimatedNumber` animates a value with Framer Motion's spring, without re-rendering on every frame
+- `Guilloche` draws a banknote-style rosette with about 100 rotated SVG ellipses, with no image files
+- `SectionHeader` is one shared header used by every section
 - `useCountUp` is a custom hook built on `requestAnimationFrame`
 - Static content lives in `src/data/`, navigation and site config in `src/constants/`, so section components only render
-- `useMediaQuery` hook for responsive logic in JavaScript
+- `MotionConfig reducedMotion="user"` and a CSS media query respect the visitor's reduce-motion setting
 - Mockups are coded UI, not screenshots, so they scale and animate
 
 ---
@@ -97,18 +111,20 @@ npm run preview
 ```
 src/
 ├── components/
-│   ├── ui/          Button, Badge, Card, Logo, Toast, ScrollProgress
+│   ├── ui/          Button, Badge, Card, Logo, Toast, ScrollProgress,
+│   │                SectionHeader, AnimatedNumber, Guilloche
 │   ├── layout/      Navbar, Footer, Section
-│   └── sections/    Hero, TrustBar, Features, BankMarquee, AppShowcase,
-│                    ComparisonTable, Business, Stats, HowItWorks,
-│                    MobileApp, Pricing, Testimonials, FAQ, CTA
+│   └── sections/    Hero, SendMoneyCard, TrustBar, Features, BankMarquee,
+│                    AppShowcase, FeeCalculator, ComparisonTable, Business,
+│                    Stats, HowItWorks, MobileApp, Pricing, Testimonials,
+│                    FAQ, CTA
 ├── pages/           LandingPage
-├── constants/       navigation.ts (nav links, footer links, site config)
+├── constants/       navigation.ts (links, site config), fees.ts
 ├── data/            testimonials.ts, faqs.ts
-├── hooks/           useMediaQuery.ts
-├── utils/           cn.ts (clsx + tailwind-merge)
+├── hooks/           useMediaQuery.ts, useActiveSection.ts
+├── utils/           cn.ts (clsx + tailwind-merge), format.ts (naira formatting)
 ├── index.css        Design tokens and global styles
-├── App.tsx          Wraps the app in ToastProvider
+├── App.tsx          MotionConfig and ToastProvider
 └── main.tsx         Entry point
 ```
 
@@ -123,12 +139,12 @@ The path alias `@` points to `src/`, configured in both `vite.config.ts` and `ts
 | `navy` | `#080D1A` | Primary text and dark surfaces |
 | `blue-accent` | `#0052FF` | Calls to action, links, active states |
 | `mint` | `#00C49A` | Positive and success indicators |
-| `orange` | `#FF6B35` | Warnings and warm highlights |
+| `orange` | `#FF6B35` | Warnings and errors |
 | `bg` / `bg-subtle` | `#FAFBFF` / `#F3F5FC` | Page and alternating section backgrounds |
 
 Typography: Plus Jakarta Sans for headings, Inter for body copy, JetBrains Mono for numbers and data.
 
-Motion principles: subtle over flashy, about 0.4s ease-out for transitions, 0.15s for micro-interactions, no bounce or elastic effects.
+Motion principles: subtle over flashy, about 0.4s ease-out for transitions, 0.15s for micro-interactions, no bounce or elastic effects. Motion is switched off for visitors who ask their OS to reduce it.
 
 ---
 
@@ -136,9 +152,10 @@ Motion principles: subtle over flashy, about 0.4s ease-out for transitions, 0.15
 
 - Icons come from `lucide-react` only. No emojis in the UI.
 - Brand icons (X, Instagram, LinkedIn, app stores) are inline SVG because Lucide removed brand icons.
-- Tailwind v4 conventions only.
+- Tailwind v4 conventions only. Keyframes go outside `@theme`.
 - Framer Motion: use inline `initial` / `animate` / `transition` props. Avoid `variants` with function values, which fail strict typing.
-- Placeholder links use `#` or trigger a "coming soon" toast.
+- Placeholder links trigger a "coming soon" toast instead of jumping to the top of the page.
+- Money is formatted with `Intl.NumberFormat` through `formatNaira`, never by hand.
 
 ---
 
@@ -147,14 +164,16 @@ Motion principles: subtle over flashy, about 0.4s ease-out for transitions, 0.15
 **Landing page polish (current focus)**
 - [x] Anchor targets for every nav link, including Business and the waitlist
 - [x] Navbar offset so anchor jumps do not land under the fixed navbar
-- [ ] Wire the remaining dead controls: pricing plan buttons, app store badges, FAQ contact link
+- [x] Every dead control wired: pricing buttons, app store badges, FAQ link, hero and CTA buttons
+- [x] Reduced-motion support
+- [x] Interactive hero, fee calculator, clickable phone, scroll-spy navbar, waitlist form
+- [x] Visual identity pass: numbered section labels, banknote rosette, restrained gradient use
 - [ ] Favicon, meta description, and Open Graph tags for link previews
-- [ ] Reduced-motion support for users who disable animation
-- [ ] Keyboard navigation and accessibility pass
+- [ ] Keyboard navigation and accessibility audit
 - [ ] Lighthouse performance and accessibility audit
-- [ ] Design differentiation: more distinctive typography, layout variety, and Nigerian visual identity
+- [ ] Display font decision, and whether to merge or cut sections
 
-**Later (not started)**
+**Later (not started, see [ROADMAP.md](./ROADMAP.md))**
 - [ ] Routing and real pages (About, Careers, Privacy, Terms)
 - [ ] Signup and login UI with form validation
 - [ ] Dashboard UI
